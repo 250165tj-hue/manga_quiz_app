@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>推しキャラ図鑑｜マンガ知識クイズ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f0f7ff; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-gray-800 pb-20">
+
+    <header class="bg-blue-600 text-white text-center py-5 shadow-md relative">
+        <a href="../index.html" class="absolute left-4 top-1/2 -translate-y-1/2 text-white">
+            <i class="fa-solid fa-chevron-left text-lg"></i>
+        </a>
+        <h1 class="text-xl font-bold tracking-wide">
+            <i class="fa-solid fa-id-card mr-2"></i>推し キャラ図鑑
+        </h1>
+        <p class="text-xs mt-1 text-blue-100">クイズに 正解して、キャラの 情報を 解放しよう！</p>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-md">
+
+        <div id="errorBox"></div>
+
+        <div id="listArea" class="grid grid-cols-2 gap-4">
+            <p class="text-gray-400 text-sm text-center col-span-2">よみこみ中…</p>
+        </div>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg max-w-md mx-auto z-50">
+        <div class="flex justify-around items-center h-16">
+            <a href="../index.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-house text-lg"></i><span class="text-xs mt-1">ホーム</span>
+            </a>
+            <a href="quiz_manage.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-list-check text-lg"></i><span class="text-xs mt-1">いちらん</span>
+            </a>
+            <a href="weak_questions.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i><span class="text-xs mt-1">にがて</span>
+            </a>
+            <a href="character_book.html" class="flex flex-col items-center justify-center text-blue-600 w-full h-full">
+                <i class="fa-solid fa-address-book text-lg"></i><span class="text-xs font-bold mt-1">ずかん</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>window.API_BASE = '../api';</script>
+    <script src="../js/api.js"></script>
+    <script>
+        const listArea = document.getElementById('listArea');
+        const errorBox = document.getElementById('errorBox');
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str ?? '';
+            return div.innerHTML;
+        }
+
+        async function loadCharacters() {
+            try {
+                const chars = await apiGet('characters.php');
+                if (chars.length === 0) {
+                    listArea.innerHTML = '<p class="text-gray-400 text-sm text-center col-span-2">まだ キャラクターが いません。クイズを 登録すると ここに出てきます。</p>';
+                    return;
+                }
+                listArea.innerHTML = chars.map(c => {
+                    if (!c.unlocked) {
+                        return `
+                            <div class="bg-gray-100 rounded-2xl p-3 shadow-sm border border-gray-200 flex flex-col items-center text-center">
+                                <div class="bg-gray-300 text-white rounded-full w-14 h-14 flex items-center justify-center text-xl mb-2">
+                                    <i class="fa-solid fa-lock"></i>
+                                </div>
+                                <p class="text-sm font-bold text-gray-400">？？？</p>
+                                <p class="text-xxs text-gray-400 mt-1">あと ${c.next_unlock_at}回 正解で 解放</p>
+                            </div>`;
+                    }
+                    const stageLabel = c.fully_unlocked ? 'コンプリート！' : `次は ${c.next_unlock_at}回 正解で 解放`;
+                    return `
+                        <div class="bg-white rounded-2xl p-3 shadow-sm border ${c.fully_unlocked ? 'border-amber-300' : 'border-pink-100'} flex flex-col items-center text-center">
+                            <div class="${c.fully_unlocked ? 'bg-amber-400' : 'bg-pink-400'} text-white rounded-full w-14 h-14 flex items-center justify-center text-xl mb-2">
+                                <i class="fa-solid ${c.fully_unlocked ? 'fa-crown' : 'fa-user'}"></i>
+                            </div>
+                            <p class="text-sm font-bold text-gray-800">${escapeHtml(c.name)}</p>
+                            <p class="text-xxs text-gray-400 mb-2">正解：${c.correct_count}回</p>
+                            <div class="text-xs text-gray-600 text-left space-y-1 mb-2">
+                                ${c.revealed_info.map(info => `<p>・${escapeHtml(info)}</p>`).join('')}
+                            </div>
+                            ${!c.fully_unlocked ? `<p class="text-xxs text-pink-400">${stageLabel}</p>` : `<p class="text-xxs text-amber-500 font-bold">${stageLabel}</p>`}
+                        </div>`;
+                }).join('');
+            } catch (e) {
+                showErrorBanner(errorBox, e.message);
+            }
+        }
+
+        loadCharacters();
+    </script>
+
+</body>
+</html>

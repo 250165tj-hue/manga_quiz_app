@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>クイズを つくる｜マンガ知識クイズ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f0f7ff; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-gray-800 pb-20">
+
+    <header class="bg-blue-600 text-white text-center py-5 shadow-md relative">
+        <a href="../index.html" class="absolute left-4 top-1/2 -translate-y-1/2 text-white">
+            <i class="fa-solid fa-chevron-left text-lg"></i>
+        </a>
+        <h1 id="pageTitle" class="text-xl font-bold tracking-wide">
+            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>クイズを つくる
+        </h1>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-md">
+
+        <div id="errorBox"></div>
+
+        <!-- ① AIにおてつだいしてもらう -->
+        <div id="aiSection" class="bg-white rounded-2xl p-4 mb-5 shadow-sm border border-blue-100">
+            <p class="text-sm font-bold text-blue-600 mb-2">
+                <i class="fa-solid fa-robot mr-1"></i>AIに 作ってもらう
+            </p>
+            <p class="text-xs text-gray-400 mb-3">キャラ名・用語を 入れると、AIが 問題文と 解説を 考えてくれます。</p>
+
+            <label class="text-xs text-gray-500">キャラ名・用語</label>
+            <input id="termInput" type="text" placeholder="例：サンプル主人公"
+                class="w-full border border-gray-200 rounded-xl p-2 mb-3 text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none">
+
+            <label class="text-xs text-gray-500">作品名（ヒント・省略可）</label>
+            <input id="workTitleInput" type="text" placeholder="例：サンプル作品"
+                class="w-full border border-gray-200 rounded-xl p-2 mb-3 text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none">
+
+            <button id="aiGenerateBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow active:scale-95 transition-all">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AIに 作ってもらう
+            </button>
+        </div>
+
+        <!-- ② 問題の内容（AIが作ったあと、自分で直せる） -->
+        <div class="bg-white rounded-2xl p-4 mb-5 shadow-sm border border-blue-100">
+            <p class="text-sm font-bold text-gray-700 mb-3">
+                <i class="fa-solid fa-pen mr-1 text-gray-400"></i>問題の 内容
+            </p>
+
+            <label class="text-xs text-gray-500">カテゴリ（作品）</label>
+            <select id="categorySelect" class="w-full border border-gray-200 rounded-xl p-2 mb-3 text-sm">
+                <option value="">（カテゴリなし）</option>
+            </select>
+
+            <label class="text-xs text-gray-500">問題文</label>
+            <textarea id="questionInput" rows="3" placeholder="例：サンプル主人公が、いちばん得意な武器は何？"
+                class="w-full border border-gray-200 rounded-xl p-2 mb-3 text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none"></textarea>
+
+            <label class="text-xs text-gray-500">答え（キャラ名・用語）</label>
+            <input id="answerInput" type="text" placeholder="例：剣"
+                class="w-full border border-gray-200 rounded-xl p-2 mb-3 text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none">
+
+            <label class="text-xs text-gray-500">解説</label>
+            <textarea id="explanationInput" rows="3" placeholder="例：主人公は、小さいころからずっと剣の練習をしてきた。"
+                class="w-full border border-gray-200 rounded-xl p-2 mb-1 text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none"></textarea>
+        </div>
+
+        <button id="saveBtn" class="w-full bg-gradient-to-r from-orange-400 to-amber-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+            <i class="fa-solid fa-floppy-disk mr-1"></i><span id="saveBtnText">この クイズを 保存する</span>
+        </button>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg max-w-md mx-auto z-50">
+        <div class="flex justify-around items-center h-16">
+            <a href="../index.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-house text-lg"></i><span class="text-xs mt-1">ホーム</span>
+            </a>
+            <a href="quiz_manage.html" class="flex flex-col items-center justify-center text-blue-600 w-full h-full">
+                <i class="fa-solid fa-list-check text-lg"></i><span class="text-xs font-bold mt-1">いちらん</span>
+            </a>
+            <a href="weak_questions.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i><span class="text-xs mt-1">にがて</span>
+            </a>
+            <a href="character_book.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-address-book text-lg"></i><span class="text-xs mt-1">ずかん</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>window.API_BASE = '../api';</script>
+    <script src="../js/api.js"></script>
+    <script>
+        const params = new URLSearchParams(location.search);
+        const editId = params.get('id'); // ?id=数字 が あれば「編集モード」
+
+        const errorBox = document.getElementById('errorBox');
+        const categorySelect = document.getElementById('categorySelect');
+        const termInput = document.getElementById('termInput');
+        const workTitleInput = document.getElementById('workTitleInput');
+        const questionInput = document.getElementById('questionInput');
+        const answerInput = document.getElementById('answerInput');
+        const explanationInput = document.getElementById('explanationInput');
+        const aiSection = document.getElementById('aiSection');
+        const aiGenerateBtn = document.getElementById('aiGenerateBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        async function loadCategories(selectedId = '') {
+            try {
+                const cats = await apiGet('categories.php');
+                cats.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = c.name;
+                    if (String(c.id) === String(selectedId)) opt.selected = true;
+                    categorySelect.appendChild(opt);
+                });
+            } catch (e) {
+                // カテゴリが取れなくても、登録自体はできるので静かに無視
+            }
+        }
+
+        // 編集モードのときは、既存のクイズを読みこんで フォームに入れる
+        async function loadForEdit() {
+            document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-pen mr-2"></i>クイズを 編集する';
+            document.getElementById('saveBtnText').textContent = 'この クイズを 更新する';
+            aiSection.classList.add('hidden'); // 編集のときはAI自動生成は使わない（混乱を防ぐため）
+
+            try {
+                const quiz = await apiGet(`quizzes.php?id=${editId}`);
+                questionInput.value = quiz.question;
+                answerInput.value = quiz.answer;
+                explanationInput.value = quiz.explanation || '';
+                await loadCategories(quiz.category_id || '');
+            } catch (e) {
+                showErrorBanner(errorBox, e.message);
+            }
+        }
+
+        aiGenerateBtn.addEventListener('click', async () => {
+            const term = termInput.value.trim();
+            if (!term) {
+                showErrorBanner(errorBox, 'キャラ名か 用語を 入れてください。');
+                return;
+            }
+            errorBox.innerHTML = '';
+            aiGenerateBtn.disabled = true;
+            aiGenerateBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>AIが 考えています…';
+
+            try {
+                const result = await apiPost('ai_generate.php', {
+                    term,
+                    work_title: workTitleInput.value.trim(),
+                });
+                questionInput.value = result.question;
+                explanationInput.value = result.explanation;
+                answerInput.value = result.answer;
+            } catch (e) {
+                showErrorBanner(errorBox, e.message);
+            } finally {
+                aiGenerateBtn.disabled = false;
+                aiGenerateBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AIに 作ってもらう';
+            }
+        });
+
+        saveBtn.addEventListener('click', async () => {
+            const question = questionInput.value.trim();
+            const answer = answerInput.value.trim();
+            const explanation = explanationInput.value.trim();
+            const category_id = categorySelect.value || null;
+
+            if (!question || !answer) {
+                showErrorBanner(errorBox, '問題文と 答えの 両方を 入れてください。');
+                return;
+            }
+
+            saveBtn.disabled = true;
+            try {
+                if (editId) {
+                    await apiPut('quizzes.php', { id: editId, question, answer, explanation, category_id });
+                } else {
+                    await apiPost('quizzes.php', {
+                        question, answer, explanation, category_id,
+                        character_name: termInput.value.trim(),
+                    });
+                }
+                location.href = 'quiz_manage.html';
+            } catch (e) {
+                showErrorBanner(errorBox, e.message);
+                saveBtn.disabled = false;
+            }
+        });
+
+        if (editId) {
+            loadForEdit();
+        } else {
+            loadCategories();
+        }
+    </script>
+
+</body>
+</html>

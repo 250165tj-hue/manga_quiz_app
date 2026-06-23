@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>クイズを はじめる｜マンガ知識クイズ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f0f7ff; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-gray-800 pb-20">
+
+    <!-- ヘッダー -->
+    <header class="bg-blue-600 text-white text-center py-5 shadow-md relative">
+        <a href="../index.html" class="absolute left-4 top-1/2 -translate-y-1/2 text-white">
+            <i class="fa-solid fa-chevron-left text-lg"></i>
+        </a>
+        <h1 class="text-xl font-bold tracking-wide">
+            <i class="fa-solid fa-play mr-2"></i>クイズを はじめる
+        </h1>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-md">
+
+        <!-- カテゴリ（作品）でしぼりこむ -->
+        <div class="bg-white rounded-2xl p-3 mb-4 shadow-sm border border-blue-100 flex items-center space-x-2">
+            <i class="fa-solid fa-filter text-blue-400"></i>
+            <select id="categorySelect" class="flex-grow text-sm border-none focus:ring-0">
+                <option value="">すべての作品</option>
+            </select>
+        </div>
+
+        <!-- 読みこみ中・エラー表示 -->
+        <div id="errorBox"></div>
+
+        <!-- クイズカード -->
+        <div id="quizCard" class="bg-white rounded-3xl p-6 mb-4 shadow-md border border-blue-100 min-h-[220px] flex flex-col items-center justify-center text-center">
+            <p class="text-gray-400 text-sm">よみこみ中…</p>
+        </div>
+
+        <!-- 答え・解説（見るまで非表示） -->
+        <div id="answerBox" class="bg-amber-50 rounded-2xl p-4 mb-4 border border-amber-200 hidden">
+            <p class="text-xs text-amber-600 font-bold mb-1">答え</p>
+            <p id="answerText" class="text-lg font-bold text-gray-800 mb-3"></p>
+            <p class="text-xs text-amber-600 font-bold mb-1">解説</p>
+            <p id="explanationText" class="text-sm text-gray-600"></p>
+        </div>
+
+        <!-- ボタンたち -->
+        <div id="actionArea" class="space-y-3">
+            <button id="showAnswerBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-2xl shadow transition-all active:scale-95">
+                答えを 見る
+            </button>
+        </div>
+
+        <div id="judgeArea" class="grid grid-cols-2 gap-3 hidden">
+            <button id="wrongBtn" class="bg-white border-2 border-red-300 text-red-500 font-bold py-3 rounded-2xl shadow-sm active:scale-95 transition-all">
+                <i class="fa-solid fa-xmark mr-1"></i>まちがえた
+            </button>
+            <button id="correctBtn" class="bg-white border-2 border-green-300 text-green-600 font-bold py-3 rounded-2xl shadow-sm active:scale-95 transition-all">
+                <i class="fa-solid fa-check mr-1"></i>せいかい した
+            </button>
+        </div>
+
+        <div id="nextArea" class="hidden mt-4">
+            <button id="nextBtn" class="w-full bg-gradient-to-r from-orange-400 to-amber-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+                次の もんだいへ <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- フッターメニュー -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg max-w-md mx-auto z-50">
+        <div class="flex justify-around items-center h-16">
+            <a href="../index.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-house text-lg"></i><span class="text-xs mt-1">ホーム</span>
+            </a>
+            <a href="quiz_manage.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-list-check text-lg"></i><span class="text-xs mt-1">いちらん</span>
+            </a>
+            <a href="weak_questions.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i><span class="text-xs mt-1">にがて</span>
+            </a>
+            <a href="character_book.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-address-book text-lg"></i><span class="text-xs mt-1">ずかん</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>window.API_BASE = '../api';</script>
+    <script src="../js/api.js"></script>
+    <script>
+        let currentQuiz = null;
+
+        const errorBox = document.getElementById('errorBox');
+        const quizCard = document.getElementById('quizCard');
+        const answerBox = document.getElementById('answerBox');
+        const answerText = document.getElementById('answerText');
+        const explanationText = document.getElementById('explanationText');
+        const actionArea = document.getElementById('actionArea');
+        const judgeArea = document.getElementById('judgeArea');
+        const nextArea = document.getElementById('nextArea');
+        const categorySelect = document.getElementById('categorySelect');
+
+        // カテゴリの一覧を取って、セレクトボックスに入れる
+        async function loadCategories() {
+            try {
+                const cats = await apiGet('categories.php');
+                cats.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = c.name;
+                    categorySelect.appendChild(opt);
+                });
+            } catch (e) {
+                // カテゴリが取れなくても、クイズ自体は出せるので静かに無視する
+            }
+        }
+
+        // ランダムに1問取得して、画面を初期状態にもどす
+        async function loadRandomQuiz() {
+            errorBox.innerHTML = '';
+            answerBox.classList.add('hidden');
+            judgeArea.classList.add('hidden');
+            nextArea.classList.add('hidden');
+            actionArea.classList.remove('hidden');
+            quizCard.innerHTML = '<p class="text-gray-400 text-sm">よみこみ中…</p>';
+
+            try {
+                const cid = categorySelect.value;
+                const path = cid ? `quizzes.php?random=1&category_id=${cid}` : 'quizzes.php?random=1';
+                currentQuiz = await apiGet(path);
+                quizCard.innerHTML = `
+                    <p class="text-xs text-blue-400 font-bold mb-2">もんだい</p>
+                    <p class="text-lg font-bold text-gray-800">${escapeHtml(currentQuiz.question)}</p>
+                `;
+            } catch (e) {
+                currentQuiz = null;
+                quizCard.innerHTML = '<p class="text-gray-400 text-sm">クイズが ありません</p>';
+                showErrorBanner(errorBox, e.message);
+                actionArea.classList.add('hidden');
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        document.getElementById('showAnswerBtn').addEventListener('click', () => {
+            if (!currentQuiz) return;
+            answerText.textContent = currentQuiz.answer;
+            explanationText.textContent = currentQuiz.explanation || '（解説は ありません）';
+            answerBox.classList.remove('hidden');
+            actionArea.classList.add('hidden');
+            judgeArea.classList.remove('hidden');
+        });
+
+        async function recordAnswer(isCorrect) {
+            judgeArea.classList.add('hidden');
+            try {
+                await apiPost('answer.php', { quiz_id: currentQuiz.id, is_correct: isCorrect });
+            } catch (e) {
+                showErrorBanner(errorBox, e.message);
+            }
+            nextArea.classList.remove('hidden');
+        }
+
+        document.getElementById('correctBtn').addEventListener('click', () => recordAnswer(true));
+        document.getElementById('wrongBtn').addEventListener('click', () => recordAnswer(false));
+        document.getElementById('nextBtn').addEventListener('click', loadRandomQuiz);
+        categorySelect.addEventListener('change', loadRandomQuiz);
+
+        loadCategories();
+        loadRandomQuiz();
+    </script>
+
+</body>
+</html>

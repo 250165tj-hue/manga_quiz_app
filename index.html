@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マンガ知識クイズアプリ</title>
+    <!-- Tailwind CSS (見た目をきれいに変えるツール) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome (アイコンを表示するツール) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f7ff; /* やさしい薄い青色 */
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-gray-800 pb-20">
+
+    <!-- ① ヘッダー（Header）: アプリの名前 -->
+    <header class="bg-blue-600 text-white text-center py-5 shadow-md">
+        <h1 class="text-2xl font-bold tracking-wide">
+            <i class="fa-solid fa-book-open mr-2"></i>マンガ知識クイズ
+        </h1>
+        <p class="text-xs mt-1 text-blue-100">すきな作品（さくひん）の クイズを たのしもう！</p>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-md">
+        
+        <!-- あいさつ・ステータス -->
+        <div class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-blue-100">
+            <div class="flex items-center space-x-3">
+                <div class="bg-yellow-400 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold shadow-inner">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">こんにちは！</p>
+                    <p class="text-lg font-bold text-gray-800">クイズプレイヤー さん</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AIの ふりかえりコメント -->
+        <div id="reflectionCard" class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-purple-100">
+            <p class="text-xs font-bold text-purple-500 mb-1">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>今週の ふりかえり（AI）
+            </p>
+            <p id="reflectionText" class="text-sm text-gray-600">よみこみ中…</p>
+        </div>
+
+        <!-- ② メインビジュアル: いちばん目立つボタン -->
+        <div class="mb-6">
+            <button onclick="location.href='pages/quiz_play.html'" class="w-full bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white font-bold py-6 px-4 rounded-3xl shadow-lg transition-all transform active:scale-95 flex flex-col items-center justify-center space-y-2">
+                <i class="fa-solid fa-play text-4xl animate-pulse"></i>
+                <span class="text-2xl tracking-wider">クイズを はじめる</span>
+                <span class="text-xs font-normal opacity-90">（ランダムに クイズが 1もん 出ます）</span>
+            </button>
+        </div>
+
+        <!-- ③ ショートカットボタン: べんりな機能 -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <!-- クイズをつくる -->
+            <button onclick="location.href='pages/quiz_create.html'" class="bg-white hover:bg-blue-50 text-blue-600 font-bold p-4 rounded-2xl shadow-sm border-2 border-blue-200 flex flex-col items-center justify-center text-center transition-all active:scale-95">
+                <i class="fa-solid fa-wand-magic-sparkles text-2xl text-blue-500 mb-2"></i>
+                <span class="text-base">クイズを つくる</span>
+                <span class="text-xxs text-gray-400 font-normal mt-1">AIが おてつだい！</span>
+            </button>
+
+            <!-- 推しキャラ図鑑 -->
+            <button onclick="location.href='pages/character_book.html'" class="bg-white hover:bg-pink-50 text-pink-600 font-bold p-4 rounded-2xl shadow-sm border-2 border-pink-200 flex flex-col items-center justify-center text-center transition-all active:scale-95">
+                <i class="fa-solid fa-id-card text-2xl text-pink-500 mb-2"></i>
+                <span class="text-base">推しキャラ図鑑</span>
+                <span class="text-xxs text-gray-400 font-normal mt-1">ごうかくで ひらく！</span>
+            </button>
+        </div>
+
+        <!-- ミニ案内（あんない） -->
+        <div class="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+            <p class="text-xs text-blue-700">
+                <i class="fa-solid fa-lightbulb mr-1 text-amber-500"></i>
+                まちがえた問題（もんだい）は 下の「にがて」から 練習できるよ！
+            </p>
+        </div>
+
+    </main>
+
+    <!-- ④ フッターメニュー: タブ切り替え（いつもあるメニュー） -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg max-w-md mx-auto z-50">
+        <div class="flex justify-around items-center h-16">
+            <!-- ホーム（今ここ） -->
+            <a href="#" class="flex flex-col items-center justify-center text-blue-600 w-full h-full">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-xs font-bold mt-1">ホーム</span>
+            </a>
+            <!-- クイズ一覧 -->
+            <a href="pages/quiz_manage.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-list-check text-lg"></i>
+                <span class="text-xs mt-1">いちらん</span>
+            </a>
+            <!-- にがて問題 -->
+            <a href="pages/weak_questions.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                <span class="text-xs mt-1">にがて</span>
+            </a>
+            <!-- キャラ図鑑 -->
+            <a href="pages/character_book.html" class="flex flex-col items-center justify-center text-gray-400 hover:text-blue-500 w-full h-full">
+                <i class="fa-solid fa-address-book text-lg"></i>
+                <span class="text-xs mt-1">ずかん</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- API設定とスクリプト -->
+    <script>window.API_BASE = 'api';</script>
+    <script src="js/api.js"></script>
+    <script>
+        // ホーム画面が開いたら、AIの週間ふりかえりコメントを取りに行く
+        (async () => {
+            const textEl = document.getElementById('reflectionText');
+            try {
+                const data = await apiGet('ai_reflection.php');
+                textEl.textContent = data.reflection;
+            } catch (e) {
+                textEl.textContent = 'ふりかえりを取得できませんでした。（' + e.message + '）';
+            }
+        })();
+    </script>
+
+</body>
+</html>
